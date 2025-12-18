@@ -10,30 +10,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.HomeWork
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -54,12 +42,13 @@ import androidx.compose.ui.unit.sp
 import com.example.kotlin.R
 import com.example.kotlin.model.UserModel
 import com.example.kotlin.repository.UserRepolmpl
-import com.example.kotlin.ui.theme.Blue
-import com.example.kotlin.ui.theme.Purple80
-import com.example.kotlin.ui.theme.PurpleGrey
-import com.example.kotlin.ui.theme.White
 import com.example.kotlin.viewmodel.UserViewModel
 import java.util.Calendar
+
+// Professional Rental Colors
+val BrandGreen = Color(0xFF10B981)
+val DeepSlate = Color(0xFF1E293B)
+val LightSurface = Color(0xFFF8FAFC)
 
 class RegistrationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,236 +60,209 @@ class RegistrationActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RegisterBody(){
-
+fun RegisterBody() {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var selectedDate by remember { mutableStateOf("") }
     var visibility by remember { mutableStateOf(false) }
     var terms by remember { mutableStateOf(false) }
+    var isLoading by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val activity = context as Activity
+    val userViewModel = remember { UserViewModel(UserRepolmpl()) }
     val calendar = Calendar.getInstance()
 
-    val userViewModel = remember{ UserViewModel(UserRepolmpl()) }
-
-    val year = calendar.get(Calendar.YEAR)
-    val month = calendar.get(Calendar.MONTH)
-    val day = calendar.get(Calendar.DAY_OF_MONTH)
-
-    var selectedDate by remember { mutableStateOf("") }
-
-    val activity = context as Activity
-
     val datepicker = DatePickerDialog(
-        context,{
-                _,y,m,d-> selectedDate = "$y/${m+1}/$d"
-
-        },year,month,day
+        context, { _, y, m, d -> selectedDate = "$d/${m + 1}/$y" },
+        calendar.get(Calendar.YEAR),
+        calendar.get(Calendar.MONTH),
+        calendar.get(Calendar.DAY_OF_MONTH)
     )
-
 
     Scaffold { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(White)
+                .background(LightSurface)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(50.dp))
-            Text(
-                "Sign Up",
-                style = TextStyle(
-                    textAlign = TextAlign.Center,
-                    fontSize = 24.sp,
-                    color = Blue,
-                    fontWeight = FontWeight.Bold
-                ),
-                modifier = Modifier.fillMaxWidth()
+            Spacer(modifier = Modifier.height(60.dp))
+
+            // Brand Icon & Header
+            Icon(
+                imageVector = Icons.Default.HomeWork,
+                contentDescription = null,
+                tint = BrandGreen,
+                modifier = Modifier.size(64.dp)
             )
 
-            Spacer(modifier = Modifier.height(50.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
+            Text(
+                "Join RentalPro",
+                style = TextStyle(
+                    fontSize = 28.sp,
+                    color = DeepSlate,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            )
+
+            Text(
+                "Find your perfect stay today",
+                color = Color.Gray,
+                fontSize = 14.sp
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            // Email Input
             OutlinedTextField(
                 value = email,
-                onValueChange = { data ->
-                    email = data
-                },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email
-                ),
-                placeholder = {
-                    Text("abc@gmail.com")
-                },
-                colors = TextFieldDefaults.colors(
-                    unfocusedContainerColor = Purple80,
-                    focusedContainerColor = Purple80,
-                    focusedIndicatorColor = Blue,
-                    unfocusedIndicatorColor = Color.Transparent
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 15.dp),
-                shape = RoundedCornerShape(15.dp)
+                onValueChange = { email = it },
+                label = { Text("Email Address") },
+                placeholder = { Text("name@example.com") },
+                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = BrandGreen) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = BrandGreen,
+                    unfocusedBorderColor = Color.LightGray
+                )
             )
 
+            Spacer(modifier = Modifier.height(16.dp))
 
-            Spacer(modifier = Modifier.height(20.dp))
+            // Date Picker Field (Improved UX)
             OutlinedTextField(
                 value = selectedDate,
-                onValueChange = {
-                    selectedDate = it
-                },
-                enabled = false,
-                placeholder = {
-                    Text("dd/mm/yyyy")
-                },
-                colors = TextFieldDefaults.colors(
-                    disabledContainerColor = PurpleGrey,
-                    disabledIndicatorColor = Color.Transparent,
-                    unfocusedContainerColor = PurpleGrey,
-                    focusedContainerColor = PurpleGrey,
-                    focusedIndicatorColor = Blue,
-                    unfocusedIndicatorColor = Color.Transparent
-                ),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Date of Birth") },
+                placeholder = { Text("Select your birthday") },
+                leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = BrandGreen) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        datepicker.show()
-                    }
-                    .padding(horizontal = 15.dp),
-                shape = RoundedCornerShape(15.dp)
+                    .clickable { datepicker.show() },
+                enabled = false,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    disabledBorderColor = Color.LightGray,
+                    disabledLabelColor = DeepSlate,
+                    disabledTextColor = DeepSlate,
+                    disabledPlaceholderColor = Color.Gray
+                )
             )
-            Spacer(modifier = Modifier.height(20.dp))
 
+            Spacer(modifier = Modifier.height(16.dp))
 
+            // Password Input
             OutlinedTextField(
                 value = password,
-                onValueChange = {
-                    password = it
-                },
-                placeholder = {
-                    Text("********")
-                },
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = BrandGreen) },
                 trailingIcon = {
-                    IconButton(onClick = {
-                        visibility = !visibility
-                    }) {
+                    IconButton(onClick = { visibility = !visibility }) {
                         Icon(
-                            painter = if (visibility)
-                                painterResource(R.drawable.outline_visibility_off_24)
-                            else
-                                painterResource(R.drawable.outline_visibility_24),
+                            painter = if (visibility) painterResource(R.drawable.outline_visibility_off_2)
+                            else painterResource(R.drawable.outline_visibility_24),
                             contentDescription = null
                         )
                     }
                 },
                 visualTransformation = if (!visibility) PasswordVisualTransformation() else VisualTransformation.None,
-                colors = TextFieldDefaults.colors(
-                    unfocusedContainerColor = PurpleGrey,
-                    focusedContainerColor = PurpleGrey,
-                    focusedIndicatorColor = Blue,
-                    unfocusedIndicatorColor = Color.Transparent
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 15.dp),
-                shape = RoundedCornerShape(15.dp)
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = BrandGreen,
+                    unfocusedBorderColor = Color.LightGray
+                )
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-
+            // Terms Checkbox
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(
                     checked = terms,
-                    onCheckedChange = {
-                        terms = it
-                    },
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = Blue,
-                        checkmarkColor = White
-                    )
+                    onCheckedChange = { terms = it },
+                    colors = CheckboxDefaults.colors(checkedColor = BrandGreen)
                 )
-                Text("I agree to terms & Conditions")
+                Text("I agree to the Terms & Conditions", fontSize = 13.sp, color = DeepSlate)
             }
 
-            Button(onClick = {
-                if(!terms){
-                    Toast.makeText(context,
-                        "Please agree to terms & conditions",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }else {
-                    userViewModel.register(email, password) {
-                        success, message, userId ->
-                        if (success) {
-                            val model = UserModel(
-                                userId = userId,
-                                email = email,
-                                firstName = "",
-                                lastName = "",
-                                dob = selectedDate,
-                                gender = ""
-                            )
-                            userViewModel.addUserToDatabase(userId,model){
-                                    success,message->
-                                if(success){
-                                    Toast.makeText(context,
-                                        message,
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }else{
-                                    Toast.makeText(context,
-                                        message,
-                                        Toast.LENGTH_LONG
-                                    ).show()
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Sign Up Button with Loading State
+            if (isLoading) {
+                CircularProgressIndicator(color = BrandGreen)
+            } else {
+                Button(
+                    onClick = {
+                        if (!terms) {
+                            Toast.makeText(context, "Please agree to terms", Toast.LENGTH_SHORT).show()
+                        } else if (email.isEmpty() || password.isEmpty()) {
+                            Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
+                        } else {
+                            isLoading = true
+                            userViewModel.register(email, password) { success, message, userId ->
+                                if (success) {
+                                    val model = UserModel(
+                                        userId = userId, email = email,
+                                        firstName = "", lastName = "",
+                                        dob = selectedDate, gender = ""
+                                    )
+                                    userViewModel.addUserToDatabase(userId, model) { dbSuccess, dbMessage ->
+                                        isLoading = false
+                                        Toast.makeText(context, dbMessage, Toast.LENGTH_LONG).show()
+                                        if (dbSuccess) {
+                                            context.startActivity(Intent(context, LoginActivity::class.java))
+                                            activity.finish()
+                                        }
+                                    }
+                                } else {
+                                    isLoading = false
+                                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                 }
                             }
-                        }else{
-                            Toast.makeText(context,
-                                message,
-                                Toast.LENGTH_LONG
-                            ).show()
                         }
-                    }
-
+                    },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandGreen)
+                ) {
+                    Text("Create Account", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
-            },
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 15.dp, vertical = 20.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Blue
-                )
-            ) {
-                Text("Sign Up")
             }
 
-            Text(buildAnnotatedString {
-                append("Already have an account? ")
+            Spacer(modifier = Modifier.height(32.dp))
 
-                withStyle(SpanStyle(color = Blue)) {
-                    append("Sign In")
-                }
-            }, modifier = Modifier.clickable{
-                val intent = Intent(
-                    context,
-                    LoginActivity::class.java)
+            // Sign In Link
+            Text(
+                text = buildAnnotatedString {
+                    append("Already have an account? ")
+                    withStyle(SpanStyle(color = BrandGreen, fontWeight = FontWeight.Bold)) {
+                        append("Sign In")
+                    }
+                },
+                modifier = Modifier.clickable {
+                    context.startActivity(Intent(context, LoginActivity::class.java))
+                    activity.finish()
+                },
+                fontSize = 14.sp
+            )
 
-                context.startActivity(intent)
-                activity.finish()
-            })
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
-}
-
-@Preview
-@Composable
-fun PreviewRegister(){
-    RegisterBody()
 }
